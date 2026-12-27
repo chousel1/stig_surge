@@ -1,223 +1,90 @@
 # STIG Surge
 
-A standalone browser-based editor, comparison tool, and AI-assisted analysis platform for DISA STIG Checklist (`.cklb`) files.
+STIG Surge is a single HTML file for reviewing DISA Security Technical Implementation Guide (STIG) checklists, tracking findings by device, and producing compliance reports. Open it locally in a desktop browser. Core assessment work runs offline without an installer, web server, or database service.
 
-> **Disclaimer**
->
-> This tool was generated with the assistance of Artificial Intelligence and has not undergone formal security, compliance, or code-quality review. Organizations should review, test, and approve this tool according to their own policies and procedures before using it in any environment.
+> [!IMPORTANT]
+> STIG Surge was generated with AI assistance. Obtain your organization’s approval before use. Have the code and data-handling workflow reviewed, test with non-sensitive checklists, and validate results before using them as Risk Management Framework (RMF) evidence.
 
----
+[What's changed](CHANGELOG.md) · [Saving your work](#saving-your-work) · [Shared folders](#shared-folders) · [Reports](#compliance-reports)
 
-## Overview
+## Quick start
 
-STIG Surge is a client-side web application designed to simplify the management of DISA STIG Checklists (CKLB files). It allows analysts, system administrators, auditors, and compliance teams to view, edit, compare, and update STIG checklists without requiring installation of additional software.
+1. Download [stig_surge.html](stig_surge.html) from GitHub using **Download raw file**. Open the downloaded file in a current desktop browser. Chrome or Edge is recommended for folder access and in-place saves.
+2. Select **Take a quick tour** to explore the Editing and Management workflows with sample Ubuntu checks. The tour leaves your files and database untouched.
+3. Choose **Start fresh** for a new assessment or **Import .stigdb** to resume a saved profile. Enter your assessor name when prompted.
+4. Choose **Open CKLBs** and select one or more checklists. Each file must contain one STIG, at least one check, and unique Group IDs.
+5. In **Editing → Editor**, select a check. Review its procedure, discussion, and fix. Update the status, finding details, and comments. Paste a screenshot or attach evidence if needed.
+6. Choose **Save changes** to record the assessment, then **Save CKLB** if you also need an updated checklist file.
 
-The application runs entirely within a modern web browser and does not require a backend server for core functionality.
+## Saving your work
 
----
+**Save CKLB** and **Save changes** have different destinations. For example, if you add a screenshot and close a finding, saving only the CKLB preserves the finding result but leaves the screenshot out of that file.
 
-<img width="1878" height="1150" alt="stig_slayer" src="https://github.com/user-attachments/assets/ab13846b-9c4f-44ac-adab-8f4deaad8ea4" />
+| Action | What it saves |
+| --- | --- |
+| **Save CKLB** | The active checklist and its target information. Evidence, plans, and revision history stay in the assessment database. |
+| **Save changes** | A revision containing pending workspace changes, credited to the assessor. In shared mode, a save with changes writes a separate change file. |
+| **File options → Save CKLB + database changes** | Writes the active linked checklist or prompts for a destination, then saves pending database changes. Requires browser write support. |
+| **Management → Database → Export .stigdb** | A portable backup of the saved profile, including devices, checklists, history, evidence, and plans. Save pending changes first. |
 
+On supported browsers, opening a file through the file picker or **Open CKLB folder** can link it for in-place saves. A checklist restored from a database prompts for a destination on its first disk save. Later saves reuse that link during the session. **Save as…** changes the destination. Browsers without write access download copies.
 
-## Features
+Use **File options** to configure autosave for linked files or choose a backup folder. If a file changed outside STIG Surge, review both copies before replacing anything.
 
-### CKLB Editing
+> [!WARNING]
+> The app does not encrypt its files or browser storage. Browser copies are enabled by default. Export a backup before clearing site data, moving the HTML file, or switching computers. Under **Management → Database → Open or switch database**, turn off **Keep saved revisions in this browser** to download a database on each standalone save.
 
-* Open one or more CKLB files simultaneously
-* Edit checklist metadata and target device information
-* Modify:
+## Editing and comparison
 
-  * Status
-  * Comments
-  * Finding Details
-* Save individual checklists independently
-* Save all loaded checklists
+| Workspace | What to do |
+| --- | --- |
+| **Editor** | Switch between checklist tabs, update target details, inspect check guidance, and attach evidence. |
+| **Bulk edit** | Select compatible checklists of the same release. Filter by identifiers, text, status, severity, or missing results. Confirm the selected files and Group IDs before applying changes. Named filters are stored in the browser. |
+| **Compliance diff** | Compare two checklists of the same release for changes in status, comments, and finding details. |
+| **Version update** | Choose the old and new releases of the same STIG. Review revisions, highlighted text, and added or retired checks. Turn off **Hide minor wording changes** for a complete text review. |
 
-### Multi-Checklist Management
+**Create updated copy** starts with the new checklist, copies the old target, and transfers results only when the Group ID and compared rule fields match. Other results retain the values supplied in the new file. The wording filter only changes the display. Plans and evidence stay with the original records. Review the new copy before using it.
 
-* Simulated tabs for multiple loaded CKLB files
-* Switch between checklists without reloading
-* Maintain separate edits for each checklist
+## Devices and history
 
-### Bulk Editing
+In **Management → Device map**, select a device to inspect its system information, associated checklists, open findings, and compliance history. Add devices before assessments arrive, then import or link their checklists. Verify automatic hostname or FQDN matches. Removed devices retain their history and are excluded from active totals.
 
-Perform bulk modifications across multiple CKLB files of the same STIG.
+To trace one finding, open **Management → Database → Revision history**, select the checklist, filter by Group ID, and compare two revisions. Export history or comparison CSVs for review. Assessor names and timestamps are supplied locally, and saved files can be edited externally. Retain approved records separately.
 
-Bulk update:
+## Shared folders
 
-* Status
-* Comments
-* Finding Details
+A team can exchange revisions through an approved local folder, including a locally synchronized SharePoint library. The sync client handles file transfer. STIG Surge does not connect directly to SharePoint.
 
-Target specific controls using:
+1. Have one person save the starting profile and select **Create in empty folder** in the database's shared-folder settings. This creates `Baseline.stigdb` and a `Changes/` directory.
+2. After synchronization, each reviewer opens the same parent folder using **Open shared folder** and supplies their own assessor name. Use the same application build across the team.
+3. Select **Save changes** to write a uniquely named `.stigdelta` file. After synchronization, select **Refresh** to merge available revisions. Resolve competing edits to the same field and save the resolution.
 
-* Group ID
-* Rule ID
-* STIG Check Selection
+Keep the baseline and change files together. If the folder appears empty when joining an existing team, cancel initialization and check that the files are available locally. For manual exchange, use **Export changes** and **Merge change files** with copies of the same profile. **Export last save** requires the recipient to have earlier revisions.
 
-### Advanced Filtering
+## Compliance reports
 
-Filter checks by:
+Open **Management → Compliance reports**. Choose a device or all devices, then select **Summary** or **Detailed**. Leave **As of** blank to include pending changes. A past date uses saved revisions only.
 
-* Rule ID
-* Group ID
-* Title
-* Severity
-* Status
-* Discussion Text
-* Check Content
-* Fix Text
-* Comments
-* Finding Details
-* CCI References
-* Legacy IDs
-* Presence/absence of comments
-* Presence/absence of findings
+- **Summary** shows device and checklist counts, findings, and compliance scores.
+- **Detailed** includes each check and its evidence. HTML and print output embed supported screenshots. CSV includes attachment metadata.
+- **Compliance** is the number of *Not a finding* checks divided by all applicable checks. Open and unreviewed checks count in the denominator. Each linked checklist counts separately.
 
-Saved filters can be:
+Set **Report classification** and **Banner color** before exporting. The default is green **UNCLASSIFIED**. Confirm the correct marking for the contents, including screenshots. The label is a display setting and does not classify or protect the data. Settings last for the current profile and session.
 
-* Stored locally
-* Exported
-* Imported
+Use **Download HTML**, **Print / PDF**, or **Download CSV**. HTML and print layouts include matching top and bottom banners. Check page breaks, colors, and repeated markings in print preview. Report CSVs include a Classification column. These settings do not affect POA&M or other exports.
 
-### Compliance Comparison
+## Plans of Action and Milestones (POA&M)
 
-Compare multiple CKLB files and identify:
+Use **Management → POA&M** to generate drafts from open findings, or start a plan from a check in the editor. Review the vulnerability description, security checks, dates, risk fields, resources, and recommendations. Item and milestone IDs start blank.
 
-* Status differences
-* Finding differences
-* Comment differences
-* Compliance drift between systems
+Add milestones as needed. The first CSV row contains the plan and first milestone. Later rows contain only the additional milestone fields. Choose the 28-column CDSE layout or define a custom column order and labels. Preview the export and verify it against your approved eMASS template. Direct ingestion has not been validated.
 
-### STIG Version Update Helper
+## Optional AI assistant
 
-Compare different versions of the same STIG.
+AI is disabled by default. Enable it only after reviewing the disclosure warning and obtaining authorization for the endpoint and data. Configure an Ollama chat endpoint or a compatible chat-completions service and model. Browser network policy must allow the request.
 
-Features include:
-
-* Identification of changed checks
-* Revision comparison
-* Highlighting of modified content
-* Identification of newly added checks
-* Identification of retired checks
-
-Results are organized into collapsible sections:
-
-* Changed Checks
-* Changed Text
-* New / Retired Checks
-
-### AI Check Assistant (Optional)
-
-An optional AI-assisted analysis feature is available.
-
-Capabilities include:
-
-* Ask questions about individual STIG checks
-* Submit checks directly from the editor
-* Upload reference documents
-* Use local or cloud-hosted AI services
-
-Supported endpoints include:
-
-* Ollama
-* LM Studio
-* OpenAI-compatible APIs
-* Custom OpenAI-compatible endpoints
-
-#### AI Safety Notice
-
-Before enabling AI functionality, users must acknowledge the following warning:
-
-> STOP: Review your organization's policy for AI usage and disclosure of sensitive information before using this feature.
-
-Organizations are responsible for ensuring that data sent to AI services complies with all applicable security, privacy, regulatory, contractual, and organizational requirements.
-
----
-
-## Usage
-
-### Loading Checklists
-
-1. Open STIG Surge in your browser.
-2. Select the desired workspace.
-3. Load one or more `.cklb` files.
-4. Begin editing, comparing, or analyzing.
-
-### Saving Checklists
-
-Use:
-
-* Save Active
-* Save Selected
-* Save All
-
-depending on your workflow.
-
-### Comparing STIG Versions
-
-1. Open the **STIG Version Update Helper**.
-2. Select an older checklist version.
-3. Select a newer checklist version.
-4. Review changes and newly introduced controls.
-
-### Using AI Features
-
-1. Open the **AI Check Assistant** tab.
-2. Enable AI functionality.
-3. Acknowledge the warning message.
-4. Configure the AI endpoint.
-5. Upload reference documents if desired.
-6. Send STIG checks for analysis.
-
----
-
-## Security Considerations
-
-This application is intended to operate entirely on the client side.
-
-However:
-
-* CKLB files may contain sensitive compliance information.
-* AI integrations may transmit data outside of your environment.
-* Local browser storage may be used for preferences and filters.
-
-Users should:
-
-* Review organizational policies before use.
-* Verify AI usage is authorized.
-* Validate all generated outputs.
-* Review exported files before distribution.
-
----
-
-## Limitations
-
-* No warranty is provided.
-* No guarantee of DISA compatibility for future CKLB formats.
-* AI-generated responses may be inaccurate.
-* Version-diff functionality depends on checklist structure consistency.
-
----
-
-## Testing and Validation
-
-Before operational use, organizations should:
-
-* Perform code review
-* Conduct security review
-* Validate functionality against known CKLB files
-* Verify checklist output integrity
-* Validate AI integrations against approved services
-
----
+**Send to AI** prepares check context. The POA&M workflow also prepares an editable prompt. Review the context, question, and all reference documents before selecting **Ask AI**, which sends them to the configured endpoint. Reference files are read as text. Evidence attachments are excluded unless you separately supply their contents. Verify responses before adopting any recommendations.
 
 ## License
 
-Use, modify, and distribute according to your organization's requirements and applicable licensing decisions.
-
----
-
-## Acknowledgements
-
-This project was generated with the assistance of Artificial Intelligence and refined through iterative development and testing. Human review is strongly recommended prior to deployment or operational use.
+[MIT License](LICENSE)
