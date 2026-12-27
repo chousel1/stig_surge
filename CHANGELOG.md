@@ -1,8 +1,5 @@
 # Changelog
 
-## Unreleased
-
-This entry compares the features described in the [published GitHub README](https://github.com/chousel1/stig_surge#readme) with the updated standalone build. It is a feature comparison. The exact upstream commit was unavailable for verification.
 
 ### Before upgrading
 
